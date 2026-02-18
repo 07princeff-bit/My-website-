@@ -1,10 +1,109 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>My Website</title>
+<title>Glowing Login</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#0f2027;
+    font-family:Arial;
+}
+
+.box{
+    position:relative;
+    width:300px;
+    padding:40px;
+    background:#1c1c1c;
+    border-radius:10px;
+    box-shadow:0 0 20px #00f7ff;
+}
+
+h2{
+    text-align:center;
+    color:#00f7ff;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    background:#2c2c2c;
+    border:none;
+    color:white;
+    border-radius:5px;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    background:#00f7ff;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    box-shadow:0 0 15px #00f7ff;
+}
+</style>
 </head>
-<body style="background:black; color:white; text-align:center;">
-  <h1>Hello Suresh 🚀</h1>
-  <p>Meri pehli real website hai 🔥</p>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="box">
+    <h2>LOGIN</h2>
+    <input type="text" placeholder="Username">
+    <input type="password" placeholder="Password">
+    <button onclick="login()">Sign In</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="box" style="display:none;">
+    <h2>Dashboard</h2>
+
+    <button onclick="showHome()">Home</button>
+    <button onclick="showGame()">Game</button>
+    <button onclick="showProfile()">Profile</button>
+    <button onclick="logout()">Logout</button>
+
+    <div id="content" style="margin-top:20px;color:white;"></div>
+</div>
+
+<script>
+
+function login(){
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("dashboard").style.display="block";
+}
+
+function logout(){
+    document.getElementById("dashboard").style.display="none";
+    document.getElementById("loginPage").style.display="block";
+}
+
+function showHome(){
+    document.getElementById("content").innerHTML =
+    "<h3>Welcome Home 🏠</h3>";
+}
+
+function showGame(){
+    document.getElementById("content").innerHTML =
+    "<h3>Game Section 🎮</h3><button onclick='alert(\"Game Start\")'>Start Game</button>";
+}
+
+function showProfile(){
+    document.getElementById("content").innerHTML =
+    "<h3>Profile 👤</h3><p>Name: User</p>";
+}
+
+</script>
+
 </body>
 </html>
