@@ -1,10 +1,222 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>My Website</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Ultimate Stick Fight</title>
+<style>
+body { margin:0; overflow:hidden; font-family:Arial; }
+canvas { display:block; }
+
+#ui{
+position:absolute;
+top:10px;
+width:100%;
+text-align:center;
+color:white;
+}
+
+.bar{
+width:220px;
+height:20px;
+background:red;
+margin:5px auto;
+}
+
+.fill{
+height:100%;
+background:lime;
+width:100%;
+}
+
+#gameover{
+display:none;
+font-size:40px;
+color:red;
+}
+</style>
 </head>
-<body style="background:black; color:white; text-align:center;">
-  <h1>Hello Suresh 🚀</h1>
-  <p>Meri pehli real website hai 🔥</p>
+<body>
+
+<div id="ui">
+<div>Player</div>
+<div class="bar"><div id="pBar" class="fill"></div></div>
+<div>Enemy</div>
+<div class="bar"><div id="eBar" class="fill"></div></div>
+<div>Press P = Pause | R = Restart</div>
+<div id="gameover">GAME OVER</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+let scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+
+let camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer();
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+let light = new THREE.DirectionalLight(0xffffff,1);
+light.position.set(5,10,7);
+scene.add(light);
+
+// Ground
+let ground = new THREE.Mesh(
+new THREE.BoxGeometry(40,1,40),
+new THREE.MeshStandardMaterial({color:0x228B22})
+);
+ground.position.y=-1;
+scene.add(ground);
+
+// Platforms
+let platforms=[];
+for(let i=0;i<3;i++){
+let p = new THREE.Mesh(
+new THREE.BoxGeometry(6,0.5,6),
+new THREE.MeshStandardMaterial({color:0x4444ff})
+);
+p.position.set(i*8-8,2+i*2,0);
+scene.add(p);
+platforms.push(p);
+}
+
+// Stickman
+function createMan(color){
+let g=new THREE.Group();
+
+let body=new THREE.Mesh(
+new THREE.BoxGeometry(0.6,2,0.6),
+new THREE.MeshStandardMaterial({color:color})
+);
+body.position.y=1;
+g.add(body);
+
+let head=new THREE.Mesh(
+new THREE.SphereGeometry(0.5,16,16),
+new THREE.MeshStandardMaterial({color:color})
+);
+head.position.y=2.5;
+g.add(head);
+
+return g;
+}
+
+let player=createMan(0x00ff00);
+scene.add(player);
+
+let enemy=createMan(0xff0000);
+enemy.position.x=10;
+scene.add(enemy);
+
+camera.position.set(0,8,15);
+camera.lookAt(0,0,0);
+
+let pHealth=100,eHealth=100;
+let velocityY=0;
+let gravity=-0.03;
+let canJump=true;
+let paused=false;
+let pCooldown=0,eCooldown=0;
+
+let keys={};
+document.addEventListener("keydown",e=>keys[e.key]=true);
+document.addEventListener("keyup",e=>keys[e.key]=false);
+
+function updateBars(){
+document.getElementById("pBar").style.width=pHealth+"%";
+document.getElementById("eBar").style.width=eHealth+"%";
+}
+
+function restart(){
+pHealth=100;
+eHealth=100;
+player.position.set(0,0,0);
+enemy.position.set(10,0,0);
+paused=false;
+document.getElementById("gameover").style.display="none";
+}
+
+function attackSound(){
+new Audio("https://www.soundjay.com/button/sounds/button-3.mp3").play();
+}
+
+function animate(){
+requestAnimationFrame(animate);
+if(paused)return;
+
+// Movement
+if(keys["ArrowRight"])player.position.x+=0.12;
+if(keys["ArrowLeft"])player.position.x-=0.12;
+
+// Jump
+if(keys[" "]&&canJump){
+velocityY=0.4;
+canJump=false;
+}
+
+velocityY+=gravity;
+player.position.y+=velocityY;
+
+// Ground collision
+if(player.position.y<=0){
+player.position.y=0;
+velocityY=0;
+canJump=true;
+}
+
+// Platform collision
+platforms.forEach(p=>{
+if(player.position.x>p.position.x-3 &&
+player.position.x<p.position.x+3 &&
+player.position.y<=p.position.y+1 &&
+player.position.y>=p.position.y-1 &&
+velocityY<0){
+player.position.y=p.position.y+1;
+velocityY=0;
+canJump=true;
+}
+});
+
+// Player Attack
+if(keys["f"]&&pCooldown<=0){
+if(player.position.distanceTo(enemy.position)<2){
+eHealth-=10;
+enemy.children[0].material.color.set(0xffff00);
+attackSound();
+setTimeout(()=>enemy.children[0].material.color.set(0xff0000),200);
+}
+pCooldown=30;
+}
+if(pCooldown>0)pCooldown--;
+
+// Enemy AI Move
+if(enemy.position.x>player.position.x)enemy.position.x-=0.05;
+else enemy.position.x+=0.05;
+
+// Enemy Attack
+if(enemy.position.distanceTo(player.position)<1.5&&eCooldown<=0){
+pHealth-=5;
+attackSound();
+eCooldown=40;
+}
+if(eCooldown>0)eCooldown--;
+
+updateBars();
+
+// Game Over
+if(pHealth<=0||eHealth<=0){
+paused=true;
+document.getElementById("gameover").style.display="block";
+}
+
+if(keys["p"])paused=!paused;
+if(keys["r"])restart();
+
+renderer.render(scene,camera);
+}
+animate();
+</script>
 </body>
 </html>
